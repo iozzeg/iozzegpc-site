@@ -6,6 +6,11 @@
   <title>iozzeg_pc | Ёжик ЭВМ — Индивидуальная сборка, настройка и разгон ПК</title>
   <meta name="description" content="Индивидуальная сборка, настройка BIOS, разгон памяти и андервольтинг ПК под ваши задачи и бюджет. Канал iozzeg_pc | Ёжик ЭВМ.">
 
+  <!-- Единый шрифт Inter с полной поддержкой кириллицы, латиницы, цифр и символа ₽ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
     /* ==================== ПЕРЕМЕННЫЕ И БАЗОВЫЕ СТИЛИ ==================== */
     :root {
@@ -21,8 +26,7 @@
       --magenta-hover: #e0227e;
       --radius: 8px;
       --radius-sm: 6px;
-      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     }
 
     *, *::before, *::after {
@@ -33,6 +37,7 @@
 
     html {
       scroll-behavior: smooth;
+      overflow-x: clip;
     }
 
     body {
@@ -42,7 +47,7 @@
       font-size: 16px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     a {
@@ -55,7 +60,7 @@
     }
 
     button {
-      font-family: inherit;
+      font-family: var(--font-sans);
       background: none;
       border: none;
       color: inherit;
@@ -81,7 +86,7 @@
 
     .section-kicker {
       display: inline-block;
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.08em;
@@ -116,11 +121,15 @@
       gap: 8px;
       padding: 12px 22px;
       border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
       font-size: 14px;
       font-weight: 600;
+      line-height: 1.3;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: break-word;
       transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
       text-align: center;
-      white-space: nowrap;
     }
 
     .btn-cyan {
@@ -173,6 +182,11 @@
       font-size: 13px;
     }
 
+    .header .btn-sm {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     /* ==================== 1. ШАПКА (STICKY) ==================== */
     .header {
       position: sticky;
@@ -206,7 +220,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 700;
       color: var(--cyan);
@@ -221,15 +235,16 @@
     }
 
     .logo-name {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-weight: 700;
       font-size: 16px;
       color: var(--text);
     }
 
     .logo-sub {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 11px;
+      font-weight: 500;
       color: var(--muted);
       padding: 2px 7px;
       border-radius: 4px;
@@ -275,8 +290,10 @@
       border-radius: var(--radius-sm);
       background-color: var(--surface);
       border: 1px solid var(--border);
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       color: var(--cyan);
       margin-bottom: 20px;
     }
@@ -286,6 +303,7 @@
       height: 7px;
       border-radius: 50%;
       background-color: var(--cyan);
+      flex-shrink: 0;
     }
 
     .hero-title {
@@ -320,9 +338,10 @@
     }
 
     .stat-val {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 18px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: var(--text);
     }
 
@@ -382,15 +401,16 @@
     }
 
     .hero-photo-badge-title {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
       color: var(--text);
     }
 
     .hero-photo-badge-tag {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 11px;
+      font-weight: 500;
       color: var(--cyan);
     }
 
@@ -420,8 +440,9 @@
     }
 
     .img-placeholder-path {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 12px;
+      font-weight: 500;
       color: var(--cyan);
       background-color: var(--bg);
       border: 1px solid var(--border);
@@ -430,7 +451,7 @@
     }
 
     .img-placeholder-hint {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 11px;
       color: var(--muted);
     }
@@ -505,6 +526,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      font-family: var(--font-sans);
       font-size: 13px;
       opacity: 0.85;
       pointer-events: none;
@@ -527,8 +549,8 @@
     }
 
     .build-specs {
-      font-family: var(--font-mono);
-      font-size: 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       color: var(--muted);
       display: flex;
       flex-direction: column;
@@ -561,14 +583,15 @@
     }
 
     .build-price-label {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
     }
 
     .build-price {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 15px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: var(--cyan);
     }
 
@@ -584,22 +607,28 @@
     /* ==================== 4. УСЛУГИ И СТОИМОСТЬ ==================== */
     .budget-toggle-wrap {
       margin: 28px 0 32px;
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 6px;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+      gap: 6px;
+      padding: 5px;
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
     }
 
     .toggle-btn {
-      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 18px;
       border-radius: var(--radius-sm);
-      font-family: var(--font-mono);
-      font-size: 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 600;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
       color: var(--muted);
       transition: background-color 0.16s ease, color 0.16s ease;
     }
@@ -619,8 +648,8 @@
     }
 
     .pricing-note-bar {
-      font-family: var(--font-mono);
-      font-size: 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       color: var(--muted);
       margin-bottom: 24px;
       min-height: 20px;
@@ -663,14 +692,16 @@
     }
 
     .price-step {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 11px;
       font-weight: 600;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
       color: var(--muted);
     }
 
     .price-tag {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 11px;
       font-weight: 700;
       padding: 3px 8px;
@@ -707,9 +738,11 @@
     }
 
     .price-amount {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 30px;
       font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
       transition: opacity 0.14s ease;
     }
 
@@ -717,8 +750,10 @@
     .price-card.featured-magenta .price-amount { color: var(--magenta); }
 
     .price-delta {
-      font-family: var(--font-mono);
-      font-size: 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
       color: var(--muted);
       transition: opacity 0.14s ease;
     }
@@ -746,7 +781,7 @@
     }
 
     .price-list .mark {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-weight: 700;
       color: var(--cyan);
       flex-shrink: 0;
@@ -792,9 +827,11 @@
     }
 
     .feature-num {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
       color: var(--cyan);
       margin-bottom: 10px;
     }
@@ -830,9 +867,11 @@
     }
 
     .step-code {
-      font-family: var(--font-mono);
-      font-size: 13px;
+      font-family: var(--font-sans);
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
       color: var(--cyan);
       margin-bottom: 10px;
     }
@@ -876,13 +915,14 @@
       justify-content: space-between;
       gap: 16px;
       text-align: left;
+      font-family: var(--font-sans);
       font-size: 15px;
       font-weight: 600;
       color: var(--text);
     }
 
     .faq-icon {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 18px;
       font-weight: 700;
       color: var(--cyan);
@@ -948,7 +988,7 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 12px;
       color: var(--muted);
     }
@@ -958,13 +998,17 @@
       position: fixed;
       inset: 0;
       z-index: 999;
+      width: 100%;
+      height: 100dvh;
       background-color: rgba(12, 14, 18, 0.94);
       display: none;
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      padding: 24px;
-      gap: 14px;
+      padding: max(60px, env(safe-area-inset-top) + 48px) 16px max(20px, env(safe-area-inset-bottom) + 16px);
+      box-sizing: border-box;
+      gap: 10px;
+      cursor: zoom-out;
     }
 
     .lightbox.open {
@@ -973,16 +1017,18 @@
 
     .lightbox-close {
       position: fixed;
-      top: 18px;
-      right: 20px;
-      width: 40px;
-      height: 40px;
+      top: max(12px, env(safe-area-inset-top) + 8px);
+      right: 14px;
+      z-index: 1001;
+      width: 42px;
+      height: 42px;
       border-radius: var(--radius-sm);
       background-color: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 20px;
+      font-family: var(--font-sans);
+      font-size: 22px;
+      line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -994,18 +1040,30 @@
     }
 
     .lightbox-img {
-      max-width: 90vw;
-      max-height: 90vh;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100dvh - 140px);
+      width: auto;
+      height: auto;
       object-fit: contain;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background-color: var(--surface);
+      cursor: zoom-out;
     }
 
     .lightbox-caption {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .lightbox-hint {
+      font-family: var(--font-sans);
+      font-size: 12px;
       color: var(--muted);
+      opacity: 0.65;
       text-align: center;
     }
 
@@ -1035,6 +1093,10 @@
         padding: 24px;
       }
       .footer-links {
+        min-width: 0;
+        width: 100%;
+      }
+      .footer-links .btn {
         width: 100%;
       }
     }
@@ -1056,6 +1118,23 @@
       }
       .logo-sub {
         display: none;
+      }
+      /* Двухколоночный сегментированный переключатель на всю ширину без пустых полей */
+      .budget-toggle-wrap {
+        display: grid;
+        width: 100%;
+        grid-template-columns: 1fr 1fr;
+      }
+      .toggle-btn {
+        padding: 10px 8px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .toggle-btn {
+        font-size: 12px;
+        padding: 9px 6px;
       }
     }
   </style>
@@ -1142,7 +1221,7 @@
           </div>
           <div class="hero-photo-badge">
             <span class="hero-photo-badge-title">Пример сборки</span>
-            <span class="hero-photo-badge-tag">Клик для зума</span>
+            <span class="hero-photo-badge-tag">Нажмите для просмотра</span>
           </div>
         </div>
       </div>
@@ -1165,8 +1244,8 @@
       <div class="builds-grid">
         <!-- Карточка 1 -->
         <article class="build-card">
-          <div class="build-media" onclick="openLightboxFromContainer(this, 'Игровой 2K / Белый сетап (~170 000 ₽)')">
-            <img src="img/build-1.webp" alt="Игровой 2K / Белый сетап" onerror="handleImgError(this)">
+          <div class="build-media" onclick="openLightboxFromContainer(this, 'Базовый Игровой 1080P / Белый сетап (~110 000 ₽)')">
+            <img src="img/build-1.webp" alt="Базовый Игровой 1080P / Белый сетап" onerror="handleImgError(this)">
             <div class="img-placeholder">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                 <rect x="3" y="3" width="18" height="18" rx="2"/>
@@ -1185,7 +1264,7 @@
                 <li>Palit RTX 5060 8 GB</li>
                 <li>16 GB DDR4 3200 CL16</li>
                 <li>Башня upHere UP1TC6</li>
-                <li>Белый корпус классической компановки</li>
+                <li>Белый корпус классической компоновки</li>
               </ul>
             </div>
             <div class="build-footer">
@@ -1197,8 +1276,8 @@
 
         <!-- Карточка 2 -->
         <article class="build-card">
-          <div class="build-media" onclick="openLightboxFromContainer(this, 'Универсальный игровой / AM5 (~145 000 ₽)')">
-            <img src="img/build-2.webp" alt="Универсальный игровой / AM5" onerror="handleImgError(this)">
+          <div class="build-media" onclick="openLightboxFromContainer(this, 'Оптимальная актуальная база на AM5 (~140 000 ₽)')">
+            <img src="img/build-2.webp" alt="Оптимальная актуальная база на AM5" onerror="handleImgError(this)">
             <div class="img-placeholder">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                 <rect x="3" y="3" width="18" height="18" rx="2"/>
@@ -1211,7 +1290,7 @@
           </div>
           <div class="build-body">
             <div>
-              <h3 class="build-title">Оптимальная актуальная  база на AM5</h3>
+              <h3 class="build-title">Оптимальная актуальная база на AM5</h3>
               <ul class="build-specs">
                 <li>AMD Ryzen 5 7500F</li>
                 <li>RTX 5060 Ti 8 GB</li>
@@ -1229,7 +1308,7 @@
 
         <!-- Карточка 3 -->
         <article class="build-card accent-m">
-          <div class="build-media" onclick="openLightboxFromContainer(this, 'Максимум FPS / X3D-платформа (~260 000 ₽)')">
+          <div class="build-media" onclick="openLightboxFromContainer(this, 'Максимум FPS / X3D-платформа (~370 000 ₽)')">
             <img src="img/build-3.webp" alt="Максимум FPS / X3D-платформа" onerror="handleImgError(this)">
             <div class="img-placeholder">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -1261,7 +1340,7 @@
 
         <!-- Карточка 4 -->
         <article class="build-card accent-m">
-          <div class="build-media" onclick="openLightboxFromContainer(this, 'Рабочая станция / 4K и ИИ (~340 000 ₽)')">
+          <div class="build-media" onclick="openLightboxFromContainer(this, 'Рабочая станция / 4K и ИИ (~470 000 ₽)')">
             <img src="img/build-4.webp" alt="Рабочая станция / 4K и ИИ" onerror="handleImgError(this)">
             <div class="img-placeholder">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -1589,10 +1668,11 @@
   </footer>
 
   <!-- ==================== ЛАЙТБОКС ДЛЯ ПРОСМОТРА ФОТО ==================== -->
-  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии" onclick="if(event.target === this) closeLightbox()">
-    <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Закрыть">×</button>
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии" onclick="closeLightbox()">
+    <button type="button" class="lightbox-close" onclick="event.stopPropagation(); closeLightbox();" aria-label="Закрыть">×</button>
     <img id="lightboxImg" class="lightbox-img" src="" alt="">
     <div id="lightboxCaption" class="lightbox-caption"></div>
+    <div class="lightbox-hint">Нажмите на фото, чтобы закрыть</div>
   </div>
 
   <!-- ==================== МИНИМАЛЬНЫЙ JS ==================== -->
@@ -1676,11 +1756,24 @@
     }
 
     /**
-     * Открытие фото в лайтбоксе (во весь экран без обрезки)
+     * Открытие фото в лайтбоксе (во весь экран без обрезки).
+     * Для карточек витрины подпись собирается динамически из актуального заголовка и цены.
      */
-    function openLightboxFromContainer(container, caption) {
+    function openLightboxFromContainer(container, fallbackCaption) {
       const img = container.querySelector('img');
       if (!img || img.dataset.broken === 'true') return;
+
+      let caption = fallbackCaption || '';
+      const card = container.closest('.build-card');
+      if (card) {
+        const titleEl = card.querySelector('.build-title');
+        const priceEl = card.querySelector('.build-price');
+        if (titleEl && priceEl) {
+          caption = titleEl.textContent.trim() + ' (' + priceEl.textContent.trim() + ')';
+        } else if (titleEl) {
+          caption = titleEl.textContent.trim();
+        }
+      }
 
       const lightbox = document.getElementById('lightbox');
       const lbImg = document.getElementById('lightboxImg');
