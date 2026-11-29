@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iozzeg_pc | Ёжик ЭВМ — Индивидуальная сборка, настройка и разгон ПК</title>
+  <meta name="description" content="Индивидуальная сборка, настройка BIOS, разгон памяти и андервольтинг ПК под ваши задачи и бюджет. Канал iozzeg_pc | Ёжик ЭВМ.">
+
+  <style>
+    /* ==================== ПЕРЕМЕННЫЕ И БАЗОВЫЕ СТИЛИ ==================== */
+    :root {
+      --bg: #16181d;            /* Основной тёмно-серый фон (не OLED-чёрный) */
+      --surface: #1f2229;       /* Фон карточек и блоков */
+      --surface-hover: #262a33; /* Состояние наведения */
+      --border: #2e333d;        /* Чёткие плоские границы */
+      --text: #f1f3f5;          /* Основной текст */
+      --muted: #9aa3b2;         /* Вторичный текст */
+      --cyan: #00d2ff;          /* Основной акцент Cyan */
+      --cyan-hover: #00b8e0;
+      --magenta: #ff2e93;       /* Второй акцент Magenta */
+      --magenta-hover: #e0227e;
+      --radius: 8px;
+      --radius-sm: 6px;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    button {
+      font-family: inherit;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    ::selection {
+      background-color: var(--cyan);
+      color: #0e1116;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .section-kicker.magenta {
+      color: var(--magenta);
+    }
+
+    .section-title {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 15px;
+      margin-top: 10px;
+      max-width: 600px;
+    }
+
+    /* ==================== КНОПКИ ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .btn-cyan {
+      background-color: var(--cyan);
+      color: #0d1117;
+      border: 1px solid var(--cyan);
+    }
+
+    .btn-cyan:hover {
+      background-color: var(--cyan-hover);
+      border-color: var(--cyan-hover);
+    }
+
+    .btn-magenta-outline {
+      background-color: transparent;
+      color: var(--text);
+      border: 1px solid var(--magenta);
+    }
+
+    .btn-magenta-outline:hover {
+      background-color: var(--magenta);
+      color: #ffffff;
+    }
+
+    .btn-magenta {
+      background-color: var(--magenta);
+      color: #ffffff;
+      border: 1px solid var(--magenta);
+    }
+
+    .btn-magenta:hover {
+      background-color: var(--magenta-hover);
+      border-color: var(--magenta-hover);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    /* ==================== 1. ШАПКА (STICKY) ==================== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(22, 24, 29, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .logo-name {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .logo-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 2px 7px;
+      border-radius: 4px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+
+    .nav a:hover {
+      color: var(--cyan);
+    }
+
+    /* ==================== 2. HERO (АДАПТАЦИЯ ПОД 3:4) ==================== */
+    .hero {
+      padding: 56px 0 68px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cyan);
+      margin-bottom: 20px;
+    }
+
+    .hero-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--cyan);
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      max-width: 540px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-val.cyan { color: var(--cyan); }
+    .stat-val.magenta { color: var(--magenta); }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Правая колонка Hero: строго 3:4 с max-width: 380px */
+    .hero-media-col {
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-photo-frame {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 3 / 4;
+      border-radius: var(--radius);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .hero-photo-frame:hover {
+      border-color: var(--cyan);
+    }
+
+    .hero-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .hero-photo-badge {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background-color: rgba(22, 24, 29, 0.9);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hero-photo-badge-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hero-photo-badge-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+    }
+
+    /* ==================== ЗАГЛУШКА ДЛЯ ФОТО 3:4 ==================== */
+    .img-placeholder {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background-color: #1b1e25;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .img-placeholder.visible {
+      display: flex;
+    }
+
+    .img-placeholder svg {
+      width: 36px;
+      height: 36px;
+      color: var(--muted);
+      opacity: 0.7;
+    }
+
+    .img-placeholder-path {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cyan);
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .img-placeholder-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ==================== 3. ВИТРИНА СБОРОК (4 КОЛОНКИ 3:4) ==================== */
+    .section-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .builds-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .build-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.16s ease;
+    }
+
+    .build-card:hover {
+      border-color: var(--cyan);
+    }
+
+    .build-card.accent-m:hover {
+      border-color: var(--magenta);
+    }
+
+    .build-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background-color: #1b1e25;
+      border-bottom: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+
+    .build-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .build-media:hover img {
+      transform: scale(1.02);
+    }
+
+    .zoom-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background-color: rgba(22, 24, 29, 0.82);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .build-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .build-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .build-specs {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .build-specs li {
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .build-specs li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+    }
+
+    .build-card.accent-m .build-specs li::before {
+      color: var(--magenta);
+    }
+
+    .build-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .build-price-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .build-price {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .build-card.accent-m .build-price {
+      color: var(--magenta);
+    }
+
+    .builds-more {
+      margin-top: 32px;
+      text-align: center;
+    }
+
+    /* ==================== 4. УСЛУГИ И СТОИМОСТЬ ==================== */
+    .budget-toggle-wrap {
+      margin: 28px 0 32px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .toggle-btn {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .toggle-btn:hover {
+      color: var(--text);
+    }
+
+    .toggle-btn.active-cyan {
+      background-color: var(--cyan);
+      color: #0d1117;
+    }
+
+    .toggle-btn.active-magenta {
+      background-color: var(--magenta);
+      color: #ffffff;
+    }
+
+    .pricing-note-bar {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      min-height: 20px;
+    }
+
+    .pricing-note-bar strong {
+      color: var(--magenta);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .price-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .price-card.featured-cyan {
+      border: 2px solid var(--cyan);
+    }
+
+    .price-card.featured-magenta {
+      border: 1px solid var(--magenta);
+    }
+
+    .price-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .price-step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .price-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .price-card.featured-cyan .price-tag {
+      background-color: var(--cyan);
+      border-color: var(--cyan);
+      color: #0d1117;
+    }
+
+    .price-card.featured-magenta .price-tag {
+      background-color: var(--magenta);
+      border-color: var(--magenta);
+      color: #ffffff;
+    }
+
+    .price-name {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .price-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .price-amount {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      transition: opacity 0.14s ease;
+    }
+
+    .price-card.featured-cyan .price-amount { color: var(--cyan); }
+    .price-card.featured-magenta .price-amount { color: var(--magenta); }
+
+    .price-delta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      transition: opacity 0.14s ease;
+    }
+
+    .price-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .price-list {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .price-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .price-list .mark {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .price-card.featured-magenta .price-list .mark {
+      color: var(--magenta);
+    }
+
+    .pricing-footnote {
+      margin-top: 24px;
+      padding: 16px 20px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .pricing-footnote a {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .pricing-footnote a:hover {
+      text-decoration: underline;
+    }
+
+    /* ==================== 5. ПОЧЕМУ ТАКОЙ ПОДХОД ==================== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 32px;
+    }
+
+    .feature-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .feature-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+
+    .feature-card:nth-child(2) .feature-num {
+      color: var(--magenta);
+    }
+
+    .feature-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-text {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ==================== 6. КАК ПРОХОДИТ РАБОТА (4 ШАГА) ==================== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-top: 32px;
+    }
+
+    .step-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .step-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+
+    .step-card:nth-child(3) .step-code {
+      color: var(--magenta);
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-text {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ==================== 7. FAQ (АККОРДЕОН) ==================== */
+    .faq-list {
+      margin-top: 32px;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .faq-btn {
+      width: 100%;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .faq-icon {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.2s ease-out;
+    }
+
+    .faq-item.open .faq-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .faq-panel-inner {
+      overflow: hidden;
+    }
+
+    .faq-answer {
+      padding: 0 20px 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ==================== 8. ПОДВАЛ (КОНТАКТЫ) ==================== */
+    .footer {
+      padding: 64px 0 40px;
+    }
+
+    .footer-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .footer-info {
+      max-width: 520px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 260px;
+    }
+
+    .footer-bottom {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ==================== ЛАЙТБОКС (ПРОСМОТР ФОТО БЕЗ ОБРЕЗКИ) ==================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background-color: rgba(12, 14, 18, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 24px;
+      gap: 14px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-close:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .lightbox-caption {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ==================== АДАПТИВНОСТЬ ==================== */
+    @media (max-width: 1100px) {
+      .builds-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .nav {
+        display: none;
+      }
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .pricing-grid,
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-box {
+        padding: 24px;
+      }
+      .footer-links {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .section {
+        padding: 52px 0;
+      }
+      .builds-grid,
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .hero-actions .btn {
+        width: 100%;
+      }
+      .logo-sub {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. ШАПКА ==================== -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#" class="logo">
+        <div class="logo-mark">&gt;_</div>
+        <div class="logo-text">
+          <span class="logo-name">iozzeg_pc</span>
+          <span class="logo-sub">Ёжик ЭВМ</span>
+        </div>
+      </a>
+
+      <nav class="nav" aria-label="Навигация по сайту">
+        <a href="#builds">Сборки</a>
+        <a href="#pricing">Цены</a>
+        <a href="#approach">Подход</a>
+        <a href="#process">Этапы</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <a href="https://t.me/iozzeg" target="_blank" rel="noopener noreferrer" class="btn btn-cyan btn-sm">
+        Написать
+      </a>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HERO-БЛОК ==================== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          СБОРКА • НАСТРОЙКА BIOS • РАЗГОН ПК
+        </div>
+
+        <h1 class="hero-title">Индивидуальная сборка, настройка и разгон ПК</h1>
+
+        <p class="hero-desc">
+          Подбор комплектующих без переплат за маркетинг, аккуратный кабель-менеджмент, настройка BIOS и памяти, многочасовые стресс-тесты перед выдачей.
+        </p>
+
+        <div class="hero-actions">
+          <a href="https://t.me/iozzeg" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">
+            Обсудить сборку в Telegram →
+          </a>
+          <a href="https://t.me/iozzegpc" target="_blank" rel="noopener noreferrer" class="btn btn-magenta-outline">
+            TG канал со сборками
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div>
+            <div class="stat-val cyan">100%</div>
+            <div class="stat-label">Чеки и гарантия на железки и на работу</div>
+          </div>
+          <div>
+            <div class="stat-val">3 модуля</div>
+            <div class="stat-label">Прозрачная оплата только за нужные этапы</div>
+          </div>
+          <div>
+            <div class="stat-val magenta">Тесты</div>
+            <div class="stat-label">Фото и видеоотчёт температур под нагрузкой</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вертикальное фото 3:4 (max-width: 380px) -->
+      <div class="hero-media-col">
+        <div class="hero-photo-frame" onclick="openLightboxFromContainer(this, 'Пример готовой сборки — iozzeg_pc')">
+          <img src="img/hero.webp" alt="Готовая сборка ПК iozzeg_pc" onerror="handleImgError(this)">
+          <div class="img-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+            <span class="img-placeholder-path">img/hero.webp (3:4)</span>
+            <span class="img-placeholder-hint">Вертикальное фото сборки</span>
+          </div>
+          <div class="hero-photo-badge">
+            <span class="hero-photo-badge-title">Пример сборки</span>
+            <span class="hero-photo-badge-tag">Клик для зума</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. ВИТРИНА СБОРОК (4 КАРТОЧКИ 3:4) ==================== -->
+  <section id="builds" class="section">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <span class="section-kicker">Портфолио</span>
+          <h2 class="section-title">Витрина готовых сборок</h2>
+        </div>
+        <p class="section-sub" style="margin-top: 0;">
+          Нажмите на любое фото, чтобы открыть сборку во весь экран без обрезки.
+        </p>
+      </div>
+
+      <div class="builds-grid">
+        <!-- Карточка 1 -->
+        <article class="build-card">
+          <div class="build-media" onclick="openLightboxFromContainer(this, 'Игровой 2K / Белый сетап (~170 000 ₽)')">
+            <img src="img/build-1.webp" alt="Игровой 2K / Белый сетап" onerror="handleImgError(this)">
+            <div class="img-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="M21 15l-5-5L5 21"/>
+              </svg>
+              <span class="img-placeholder-path">img/build-1.webp (3:4)</span>
+            </div>
+            <span class="zoom-hint" aria-hidden="true">⤢</span>
+          </div>
+          <div class="build-body">
+            <div>
+              <h3 class="build-title">Базовый Игровой 1080P / Белый сетап</h3>
+              <ul class="build-specs">
+                <li>Intel i5-14400F</li>
+                <li>Palit RTX 5060 8 GB</li>
+                <li>16 GB DDR4 3200 CL16</li>
+                <li>Башня upHere UP1TC6</li>
+                <li>Белый корпус классической компановки</li>
+              </ul>
+            </div>
+            <div class="build-footer">
+              <span class="build-price-label">Ориентир</span>
+              <span class="build-price">~110 000 ₽</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Карточка 2 -->
+        <article class="build-card">
+          <div class="build-media" onclick="openLightboxFromContainer(this, 'Универсальный игровой / AM5 (~145 000 ₽)')">
+            <img src="img/build-2.webp" alt="Универсальный игровой / AM5" onerror="handleImgError(this)">
+            <div class="img-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="M21 15l-5-5L5 21"/>
+              </svg>
+              <span class="img-placeholder-path">img/build-2.webp (3:4)</span>
+            </div>
+            <span class="zoom-hint" aria-hidden="true">⤢</span>
+          </div>
+          <div class="build-body">
+            <div>
+              <h3 class="build-title">Оптимальная актуальная  база на AM5</h3>
+              <ul class="build-specs">
+                <li>AMD Ryzen 5 7500F</li>
+                <li>RTX 5060 Ti 8 GB</li>
+                <li>16 GB DDR5 6000 CL36</li>
+                <li>СВО Thermalright</li>
+                <li>Базовый корпус аквариум</li>
+              </ul>
+            </div>
+            <div class="build-footer">
+              <span class="build-price-label">Ориентир</span>
+              <span class="build-price">~140 000 ₽</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Карточка 3 -->
+        <article class="build-card accent-m">
+          <div class="build-media" onclick="openLightboxFromContainer(this, 'Максимум FPS / X3D-платформа (~260 000 ₽)')">
+            <img src="img/build-3.webp" alt="Максимум FPS / X3D-платформа" onerror="handleImgError(this)">
+            <div class="img-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="M21 15l-5-5L5 21"/>
+              </svg>
+              <span class="img-placeholder-path">img/build-3.webp (3:4)</span>
+            </div>
+            <span class="zoom-hint" aria-hidden="true">⤢</span>
+          </div>
+          <div class="build-body">
+            <div>
+              <h3 class="build-title">Максимум FPS / X3D-платформа</h3>
+              <ul class="build-specs">
+                <li>AMD Ryzen 7 9800X3D</li>
+                <li>RTX 5070 Ti 16 GB</li>
+                <li>32 GB DDR5 6000 CL28 (тюнинг)</li>
+                <li>СЖО 360 мм</li>
+                <li>Тихие вентиляторы и тюнинг напряжений процессора</li>
+              </ul>
+            </div>
+            <div class="build-footer">
+              <span class="build-price-label">Ориентир</span>
+              <span class="build-price">~370 000 ₽</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Карточка 4 -->
+        <article class="build-card accent-m">
+          <div class="build-media" onclick="openLightboxFromContainer(this, 'Рабочая станция / 4K и ИИ (~340 000 ₽)')">
+            <img src="img/build-4.webp" alt="Рабочая станция / 4K и ИИ" onerror="handleImgError(this)">
+            <div class="img-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="M21 15l-5-5L5 21"/>
+              </svg>
+              <span class="img-placeholder-path">img/build-4.webp (3:4)</span>
+            </div>
+            <span class="zoom-hint" aria-hidden="true">⤢</span>
+          </div>
+          <div class="build-body">
+            <div>
+              <h3 class="build-title">Рабочая станция / 4K и ИИ</h3>
+              <ul class="build-specs">
+                <li>AMD Ryzen 9 9950X3D</li>
+                <li>RTX 5080 16 GB</li>
+                <li>64 GB DDR5</li>
+                <li>2×2 TB NVMe Gen4</li>
+                <li>Полная валидация стабильности</li>
+              </ul>
+            </div>
+            <div class="build-footer">
+              <span class="build-price-label">Ориентир</span>
+              <span class="build-price">~470 000 ₽</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="builds-more">
+        <a href="https://t.me/iozzegpc" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+          Больше сборок и актуальные цены — в Telegram-канале ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. УСЛУГИ И СТОИМОСТЬ ==================== -->
+  <section id="pricing" class="section">
+    <div class="container">
+      <span class="section-kicker magenta">Услуги и стоимость</span>
+      <h2 class="section-title">Модульная система: платите только за нужное</h2>
+      <p class="section-sub">
+        Работа разбита на три последовательных блока. Итоговая стоимость фиксируется заранее до начала закупки.
+      </p>
+
+      <!-- Переключатель бюджета комплектующих -->
+      <div class="budget-toggle-wrap" role="group" aria-label="Выбор бюджета комплектующих">
+        <button type="button" id="btnBudgetStd" class="toggle-btn active-cyan" onclick="setBudgetTier('standard')">
+          Сборки до 200 000 ₽
+        </button>
+        <button type="button" id="btnBudgetHigh" class="toggle-btn" onclick="setBudgetTier('high')">
+          Сборки от 200 000 ₽
+        </button>
+      </div>
+
+      <div id="pricingNoteBar" class="pricing-note-bar">
+        Стандартный фиксированный тариф для систем с бюджетом комплектующих до 200 000 ₽.
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Тариф 1 -->
+        <div class="price-card">
+          <div>
+            <div class="price-top">
+              <span class="price-step">МОДУЛЬ 01</span>
+              <span class="price-tag">Только железо</span>
+            </div>
+            <h3 class="price-name">Сборка</h3>
+            <div class="price-value-row">
+              <span id="price1" class="price-amount">3 500 ₽</span>
+              <span id="delta1" class="price-delta">фикс. ставка</span>
+            </div>
+            <p class="price-desc">
+              Аккуратная сборка комплектующих в корпус без установки системы и настройки BIOS.
+            </p>
+            <ul class="price-list">
+              <li><span class="mark">+</span><span>Подбор и проверка совместимости железа</span></li>
+              <li><span class="mark">+</span><span>Аккуратная сборка в корпус</span></li>
+              <li><span class="mark">+</span><span>Грамотный кабель-менеджмент</span></li>
+              <li><span class="mark">+</span><span>Первичный запуск и проверка инициализации</span></li>
+            </ul>
+          </div>
+          <a href="https://t.me/iozzeg" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+            Заказать сборку
+          </a>
+        </div>
+
+        <!-- Тариф 2 -->
+        <div class="price-card featured-cyan">
+          <div>
+            <div class="price-top">
+              <span class="price-step">МОДУЛЬ 01 + 02</span>
+              <span class="price-tag">Оптимальный</span>
+            </div>
+            <h3 class="price-name">Сборка + Базовая настройка</h3>
+            <div class="price-value-row">
+              <span id="price2" class="price-amount">7 000 ₽</span>
+              <span id="delta2" class="price-delta">(+3 500 ₽ к сборке)</span>
+            </div>
+            <p class="price-desc">
+              Полностью готовый к играм и работе ПК: включил в розетку и сразу пользуешься.
+            </p>
+            <ul class="price-list">
+              <li><span class="mark">✓</span><span>Всё из этапа «Сборка»</span></li>
+              <li><span class="mark">+</span><span>Обновление BIOS до актуальной версии</span></li>
+              <li><span class="mark">+</span><span>Установка Windows, Office, драйверов и библиотек</span></li>
+              <li><span class="mark">+</span><span>Базовая настройка CPU в BIOS и XMP/EXPO</span></li>
+              <li><span class="mark">+</span><span>Настройка кривых вентиляторов</span></li>
+            </ul>
+          </div>
+          <a href="https://t.me/iozzeg" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">
+            Обсудить сборку
+          </a>
+        </div>
+
+        <!-- Тариф 3 -->
+        <div class="price-card featured-magenta">
+          <div>
+            <div class="price-top">
+              <span class="price-step">МОДУЛЬ 01 + 02 + 03</span>
+              <span class="price-tag">Максимум</span>
+            </div>
+            <h3 class="price-name">Сборка + Продвинутая настройка</h3>
+            <div class="price-value-row">
+              <span id="price3" class="price-amount">10 500 ₽</span>
+              <span id="delta3" class="price-delta">(+3 500 ₽ к базовой)</span>
+            </div>
+            <p class="price-desc">
+              Тонкий тюнинг под конкретный экземпляр железа и температурные условия корпуса.
+            </p>
+            <ul class="price-list">
+              <li><span class="mark">✓</span><span>Всё из базового этапа</span></li>
+              <li><span class="mark">+</span><span>Ручной подбор таймингов ОЗУ</span></li>
+              <li><span class="mark">+</span><span>Напряжения CPU (андервольтинг / PBO / Curve Optimizer)</span></li>
+              <li><span class="mark">+</span><span>Многочасовые стресс-тесты (y-cruncher, TM5, OCCT)</span></li>
+            </ul>
+          </div>
+          <a href="https://t.me/iozzeg" target="_blank" rel="noopener noreferrer" class="btn btn-magenta">
+            Заказать максимум
+          </a>
+        </div>
+      </div>
+
+      <div class="pricing-footnote">
+        Апгрейд, пересборка или отдельная настройка вашего ПК — обсуждается индивидуально в
+        <a href="https://t.me/iozzeg" target="_blank" rel="noopener noreferrer">Telegram (@iozzeg)</a>.
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. ПОЧЕМУ ТАКОЙ ПОДХОД ==================== -->
+  <section id="approach" class="section">
+    <div class="container">
+      <span class="section-kicker">Подход к работе</span>
+      <h2 class="section-title">Почему клиенты выбирают такой формат</h2>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-num">01 / ПРОЗРАЧНЫЙ БЮДЖЕТ</div>
+          <h3 class="feature-title">Комплектующие без скрытых наценок</h3>
+          <p class="feature-text">
+            Железо покупается по рыночным ценам с официальными чеками и гарантией магазинов. Стоимость работы фиксируется заранее.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-num">02 / ИНЖЕНЕРНАЯ ПРОВЕРКА</div>
+          <h3 class="feature-title">Стабильность, а не «просто включилось»</h3>
+          <p class="feature-text">
+            Ручной тюнинг параметров под конкретный экземпляр CPU и памяти, оптимизация температур и многочасовые стресс-тесты с фото- и видеоотчётом.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-num">03 / ОТКРЫТОЕ КОМЬЮНИТИ</div>
+          <h3 class="feature-title">Живой канал и чат владельцев</h3>
+          <p class="feature-text">
+            Вся история работ открыта в Telegram-канале с реальными ценами, а в чате можно пообщаться напрямую с владельцами прошлых сборок.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. КАК ПРОХОДИТ РАБОТА ==================== -->
+  <section id="process" class="section">
+    <div class="container">
+      <span class="section-kicker">Этапы</span>
+      <h2 class="section-title">Как проходит работа</h2>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-code">01 / ЗАЯВКА</div>
+          <h3 class="step-title">Заявка в Telegram</h3>
+          <p class="step-text">
+            Обсуждаем игры, рабочие задачи, пожелания по внешнему виду, тишине и бюджету.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-code">02 / КОНФИГ</div>
+          <h3 class="step-title">Конфиг и закупка</h3>
+          <p class="step-text">
+            Согласовываем оптимальный список комплектующих и оформляем закупку с чеками.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-code">03 / СБОРКА</div>
+          <h3 class="step-title">Сборка, настройка и тесты</h3>
+          <p class="step-text">
+            Собираем ПК, выполняем выбранный модуль настройки, проводим стресс-тесты и присылаем отчёт.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-code">04 / ВЫДАЧА</div>
+          <h3 class="step-title">Выдача или отправка</h3>
+          <p class="step-text">
+            Передаём готовый ПК со всеми коробками и чеками — самовывозом или надёжной доставкой через ТК со страховкой и обрешеткой.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. FAQ ==================== -->
+  <section id="faq" class="section">
+    <div class="container">
+      <span class="section-kicker">FAQ</span>
+      <h2 class="section-title">Частые вопросы</h2>
+
+      <div class="faq-list">
+        <div class="faq-item open">
+          <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+            <span>Из чего складывается итоговая стоимость?</span>
+            <span class="faq-icon">−</span>
+          </button>
+          <div class="faq-panel">
+            <div class="faq-panel-inner">
+              <div class="faq-answer">
+                Итог состоит из двух прозрачных частей: фактической цены комплектующих по чекам магазинов + фиксированной стоимости выбранного модуля работы (3 500 ₽ / 7 000 ₽ / 10 500 ₽ для систем до 200 000 ₽ или тариф для сложных сборок от 200 000 ₽).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+            <span>Откуда берутся комплектующие и как работает гарантия?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-panel">
+            <div class="faq-panel-inner">
+              <div class="faq-answer">
+                Комплектующие закупаются в проверенных розничных магазинах и на маркетплейсах по актуальным рыночным ценам. Все чеки и официальная гарантия остаются на руках у заказчика, коробки возвращаются вместе с компьютером.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+            <span>Сколько времени занимает сборка и тестирование?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-panel">
+            <div class="faq-panel-inner">
+              <div class="faq-answer">
+                После того как все детали на руках, сборка и базовая настройка обычно занимают 1–2 дня. Для продвинутой настройки с ручным подбором таймингов ОЗУ и длительными прогонами стресс-тестов закладываем 2–3 дня.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+            <span>Можно ли привезти свои комплектующие или заказать только настройку?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-panel">
+            <div class="faq-panel-inner">
+              <div class="faq-answer">
+                Да, можно передать уже купленные вами детали на сборку, привезти готовый системный блок на апгрейд/пересборку или заказать отдельно базовую или продвинутую настройку BIOS, памяти и охлаждения. Также есть услуга обслуживания/чистки вашего компьютера с полной очисткой корпуса и комплектующих от пыли, замены термопасты, обслуживании видеокарты, ноутбука.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 8. ПОДВАЛ (КОНТАКТЫ) ==================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-box">
+        <div class="footer-info">
+          <span class="section-kicker">Контакты</span>
+          <h2 class="section-title">Готовы обсудить ваш будущий ПК?</h2>
+          <p class="section-sub">
+            Пишите в личку для расчёта конфига под ваш бюджет, смотрите свежие сборки в канале или заходите в открытый чат сообщества.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://t.me/iozzeg" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">
+            Личка: @iozzeg (заказать сборку)
+          </a>
+          <a href="https://t.me/iozzegpc" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+            Telegram-канал: @iozzegpc (витрина работ)
+          </a>
+          <a href="https://t.me/iozzeg_pc" target="_blank" rel="noopener noreferrer" class="btn btn-magenta-outline">
+            Чат сообщества: @iozzeg_pc (вопросы и общение)
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© iozzeg_pc | Ёжик ЭВМ — iozzegpc.ru</span>
+        <span>Сборка • Настройка • Разгон ПК</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== ЛАЙТБОКС ДЛЯ ПРОСМОТРА ФОТО ==================== -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии" onclick="if(event.target === this) closeLightbox()">
+    <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Закрыть">×</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="">
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- ==================== МИНИМАЛЬНЫЙ JS ==================== -->
+  <script>
+    /**
+     * Показ аккуратной 3:4 заглушки, если локальный файл .webp ещё не добавлен
+     */
+    function handleImgError(imgEl) {
+      imgEl.style.display = 'none';
+      imgEl.dataset.broken = 'true';
+      const placeholder = imgEl.nextElementSibling;
+      if (placeholder && placeholder.classList.contains('img-placeholder')) {
+        placeholder.classList.add('visible');
+      }
+    }
+
+    /**
+     * Переключение тарифов по бюджету комплектующих:
+     * - standard: до 200 000 ₽ (3 500 / 7 000 / 10 500 ₽)
+     * - high: от 200 000 ₽ (5 000 / 9 500 / 14 000 ₽)
+     */
+    function setBudgetTier(tier) {
+      const btnStd = document.getElementById('btnBudgetStd');
+      const btnHigh = document.getElementById('btnBudgetHigh');
+      const noteBar = document.getElementById('pricingNoteBar');
+
+      const p1 = document.getElementById('price1');
+      const d1 = document.getElementById('delta1');
+      const p2 = document.getElementById('price2');
+      const d2 = document.getElementById('delta2');
+      const p3 = document.getElementById('price3');
+      const d3 = document.getElementById('delta3');
+
+      const fields = [p1, d1, p2, d2, p3, d3];
+      fields.forEach(el => el.style.opacity = '0');
+
+      setTimeout(() => {
+        if (tier === 'standard') {
+          btnStd.className = 'toggle-btn active-cyan';
+          btnHigh.className = 'toggle-btn';
+          noteBar.innerHTML = 'Стандартный фиксированный тариф для систем с бюджетом комплектующих до 200 000 ₽.';
+
+          p1.textContent = '3 500 ₽';
+          d1.textContent = 'фикс. ставка';
+          p2.textContent = '7 000 ₽';
+          d2.textContent = '(+3 500 ₽ к сборке)';
+          p3.textContent = '10 500 ₽';
+          d3.textContent = '(+3 500 ₽ к базовой)';
+        } else {
+          btnStd.className = 'toggle-btn';
+          btnHigh.className = 'toggle-btn active-magenta';
+          noteBar.innerHTML = '<strong>Сложные и дорогие проекты (от 200 000 ₽):</strong> учтена надбавка за сложное железо, СВО, повышенную ответственность и доп. тестирование.';
+
+          p1.textContent = '5 000 ₽';
+          d1.textContent = '(+1 500 ₽ сложность)';
+          p2.textContent = '9 500 ₽';
+          d2.textContent = '(+2 500 ₽ сложность)';
+          p3.textContent = '14 000 ₽';
+          d3.textContent = '(+3 500 ₽ сложность)';
+        }
+
+        fields.forEach(el => el.style.opacity = '1');
+      }, 120);
+    }
+
+    /**
+     * Аккордеон FAQ
+     */
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const icon = btn.querySelector('.faq-icon');
+      const isOpen = item.classList.contains('open');
+
+      if (isOpen) {
+        item.classList.remove('open');
+        icon.textContent = '+';
+      } else {
+        item.classList.add('open');
+        icon.textContent = '−';
+      }
+    }
+
+    /**
+     * Открытие фото в лайтбоксе (во весь экран без обрезки)
+     */
+    function openLightboxFromContainer(container, caption) {
+      const img = container.querySelector('img');
+      if (!img || img.dataset.broken === 'true') return;
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightboxImg');
+      const lbCaption = document.getElementById('lightboxCaption');
+
+      lbImg.src = img.src;
+      lbImg.alt = caption;
+      lbCaption.textContent = caption;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    /**
+     * Закрытие лайтбокса
+     */
+    function closeLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Закрытие лайтбокса клавишей Escape
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
+</body>
+</html>
