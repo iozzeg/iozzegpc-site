@@ -68,7 +68,7 @@ function updateHeroMeta(slide) {
   const frame = document.getElementById('heroGallery');
   const titleEl = document.getElementById('heroBadgeTitle');
   if (frame) frame.dataset.caption = slide.caption || 'Пример готовой сборки — iozzeg_pc';
-  if (titleEl) titleEl.textContent = slide.badge || 'Пример сборки';
+  if (titleEl) titleEl.textContent = slide.badge || 'Фото ваших ПК';
 }
 
 function renderHeroControls() {
